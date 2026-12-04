@@ -135,9 +135,26 @@ export function summariseVisibility(
     .map((p) => p.position)
     .filter((p): p is number => p !== null);
 
+  // The score stands for what a search-backed answer engine says. An answer
+  // Gemini gave from its own training data, because search was unavailable,
+  // measures what the model remembers, not what AI Mode would answer, so only
+  // grounded answers count. With none, the score is not measured: the counts
+  // below still report what the model recalled, labelled by engine.
+  const groundedUnbranded = unbranded.filter(
+    (p) => p.engine === "gemini_search",
+  );
+  const groundedBranded = branded.filter((p) => p.engine === "gemini_search");
   const parts = [
-    { weight: 0.6, measured: unbranded.length, hits: unbrandedMentions },
-    { weight: 0.2, measured: branded.length, hits: brandedKnown },
+    {
+      weight: 0.6,
+      measured: groundedUnbranded.length,
+      hits: groundedUnbranded.filter((p) => p.mentioned).length,
+    },
+    {
+      weight: 0.2,
+      measured: groundedBranded.length,
+      hits: groundedBranded.filter((p) => p.mentioned).length,
+    },
     { weight: 0.2, measured: grounded.length, hits: citations },
   ].filter((part) => part.measured > 0);
   const totalWeight = parts.reduce((a, p) => a + p.weight, 0);

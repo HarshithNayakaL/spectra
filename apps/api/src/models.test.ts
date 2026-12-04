@@ -14,12 +14,22 @@ describe("model filtering", () => {
   it("keeps text-answering Gemini and Gemma models", () => {
     for (const id of [
       "models/gemini-3.1-flash-lite",
-      "models/gemini-3.8-flash",
-      "models/gemini-2.5-pro",
+      "models/gemini-4-hydrogen",
+      "models/gemini-4-neon",
       "models/gemma-4-31b-it",
       "models/gemini-flash-latest",
     ])
       expect(isUsableModel(id, gen)).toBe(true);
+  });
+
+  it("drops models a new key cannot use", () => {
+    for (const id of [
+      "models/gemini-4-argon",
+      "models/gemini-2.5-flash",
+      "models/gemini-2.5-flash-lite",
+      "models/gemini-2.5-pro",
+    ])
+      expect(isUsableModel(id, gen)).toBe(false);
   });
 
   it("drops models whose output is not text", () => {
@@ -46,7 +56,7 @@ describe("model filtering", () => {
   });
 
   it("requires generateContent support", () =>
-    expect(isUsableModel("models/gemini-3.8-flash", ["embedContent"])).toBe(
+    expect(isUsableModel("models/gemini-4-hydrogen", ["embedContent"])).toBe(
       false,
     ));
 });

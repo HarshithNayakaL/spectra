@@ -9,8 +9,18 @@ export type ModelOption = {
 };
 
 export const DEFAULT_MODEL = "gemini-3.1-flash-lite";
-/** The model behind Google's AI Mode, offered as the heavier alternative. */
-export const AI_MODE_MODEL = "gemini-3.8-flash";
+/**
+ * The model behind Google's AI Mode: Gemini 4 Hydrogen has been its default
+ * since 12 November 2026 (it replaced Gemini 3.8 Flash).
+ */
+export const AI_MODE_MODEL = "gemini-4-hydrogen";
+
+/**
+ * Listed by the catalogue but not usable from a new key: Gemini 4 Argon is
+ * deprecated and routed to Carbon from 15 December 2026, and the 2.5 models
+ * answer 404 "no longer available to new users" (seen on this key, Dec 2026).
+ */
+const RETIRED = /^gemini-4-argon$|^gemini-2\.5-/i;
 
 /**
  * Output modalities this audit cannot use. Text in, text out is the contract:
@@ -26,7 +36,8 @@ const NOT_A_MODEL = /antigravity|deep-research/i;
 export function isUsableModel(name: string, methods: string[]): boolean {
   if (!methods.includes("generateContent")) return false;
   const id = name.replace(/^models\//, "");
-  if (WRONG_OUTPUT.test(id) || NOT_A_MODEL.test(id)) return false;
+  if (WRONG_OUTPUT.test(id) || NOT_A_MODEL.test(id) || RETIRED.test(id))
+    return false;
   return /^(gemini|gemma)/i.test(id);
 }
 
@@ -102,7 +113,7 @@ export const FALLBACK_MODELS: ModelOption[] = [
   },
   {
     id: AI_MODE_MODEL,
-    label: "Gemini 3.8 Flash",
+    label: "Gemini 4 Hydrogen",
     inputTokenLimit: 1048576,
     outputTokenLimit: 65536,
     aiMode: true,
